@@ -1,32 +1,70 @@
+
 #include <iostream>
 #include <vector>
+#include <algorithm>
 
 #include "Process.h"
 #include "FCFS.h"
+#include "SJF.h"
 
 void displayGanttChart(const std::vector<Process>& processes) {
 
+    std::vector<Process> executionOrder = processes;
+
+    // Sort according to execution start time
+    std::sort(
+        executionOrder.begin(),
+        executionOrder.end(),
+        [](const Process& a, const Process& b) {
+            return a.startTime < b.startTime;
+        }
+    );
+
     std::cout << "\n========== GANTT CHART ==========\n";
 
-    for (const Process& p : processes) {
+    for (const Process& p : executionOrder) {
         std::cout << "|  P" << p.processID << "  ";
     }
 
     std::cout << "|\n";
 
-    for (const Process& p : processes) {
+    for (const Process& p : executionOrder) {
         std::cout << p.startTime << "\t";
     }
 
-    std::cout << processes.back().completionTime << "\n";
+    std::cout << executionOrder.back().completionTime << "\n";
 }
 
 int main() {
 
+    int choice;
     int n;
 
-    std::cout << "CPU Scheduling Simulator\n";
-    std::cout << "Enter number of processes: ";
+    // Algorithm selection menu
+    std::cout << "\n====================================\n";
+    std::cout << "       CPU SCHEDULING SIMULATOR\n";
+    std::cout << "====================================\n";
+
+    std::cout << "\nSelect a Scheduling Algorithm:\n";
+    std::cout << "1. First Come First Served (FCFS)\n";
+    std::cout << "2. Shortest Job First (SJF)\n";
+    std::cout << "3. Exit\n";
+
+    std::cout << "\nEnter your choice: ";
+    std::cin >> choice;
+
+    if (choice == 3) {
+        std::cout << "Exiting simulator...\n";
+        return 0;
+    }
+
+    if (choice != 1 && choice != 2) {
+        std::cout << "Invalid choice!\n";
+        return 1;
+    }
+
+    // Get number of processes
+    std::cout << "\nEnter number of processes: ";
     std::cin >> n;
 
     if (n <= 0) {
@@ -36,6 +74,7 @@ int main() {
 
     std::vector<Process> processes;
 
+    // Collect process information
     for (int i = 0; i < n; i++) {
 
         Process p{};
@@ -58,11 +97,25 @@ int main() {
         processes.push_back(p);
     }
 
-    FCFS(processes);
+    // Execute selected algorithm
+    if (choice == 1) {
 
+        FCFS(processes);
+
+        std::cout << "\nSelected Algorithm: FCFS\n";
+    }
+    else if (choice == 2) {
+
+        SJF(processes);
+
+        std::cout << "\nSelected Algorithm: SJF\n";
+    }
+
+    // Display Gantt chart
     displayGanttChart(processes);
 
-    std::cout << "\n========== FCFS RESULTS ==========\n";
+    // Display scheduling results
+    std::cout << "\n========== SCHEDULING RESULTS ==========\n";
 
     std::cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
 
