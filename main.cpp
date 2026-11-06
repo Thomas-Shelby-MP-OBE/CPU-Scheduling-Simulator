@@ -1,51 +1,8 @@
-
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
-struct Process {
-    int processID;
-    int arrivalTime;
-    int burstTime;
-
-    int startTime;
-    int completionTime;
-    int turnaroundTime;
-    int waitingTime;
-};
-
-// FCFS Scheduling Function
-void FCFS(std::vector<Process>& processes) {
-
-    // Sort processes according to arrival time
-    std::stable_sort(
-        processes.begin(),
-        processes.end(),
-        [](const Process& a, const Process& b) {
-            return a.arrivalTime < b.arrivalTime;
-        }
-    );
-
-    int currentTime = 0;
-
-    for (Process& p : processes) {
-
-        // Determine when the process starts
-        p.startTime = std::max(currentTime, p.arrivalTime);
-
-        // Calculate completion time
-        p.completionTime = p.startTime + p.burstTime;
-
-        // Calculate turnaround time
-        p.turnaroundTime = p.completionTime - p.arrivalTime;
-
-        // Calculate waiting time
-        p.waitingTime = p.turnaroundTime - p.burstTime;
-
-        // Update CPU time
-        currentTime = p.completionTime;
-    }
-}
+#include "Process.h"
+#include "FCFS.h"
 
 void displayGanttChart(const std::vector<Process>& processes) {
 
@@ -79,7 +36,6 @@ int main() {
 
     std::vector<Process> processes;
 
-    // Collect process information
     for (int i = 0; i < n; i++) {
 
         Process p{};
@@ -102,13 +58,10 @@ int main() {
         processes.push_back(p);
     }
 
-    // Execute FCFS
     FCFS(processes);
 
-    // Display Gantt chart
     displayGanttChart(processes);
-    // Display results
-    
+
     std::cout << "\n========== FCFS RESULTS ==========\n";
 
     std::cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
