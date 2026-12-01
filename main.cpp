@@ -9,10 +9,11 @@
 #include "RR.h"
 #include "Priority.h"
 #include "SRTF.h"
+#include "PreemptivePriority.h"
 
 using namespace std;
 
-// Gantt Chart for FCFS, SJF and Priority
+// Gantt Chart for FCFS, SJF and Non-preemptive Priority
 void displayGanttChart(const vector<Process>& processes) {
 
     vector<Process> sortedProcesses = processes;
@@ -37,7 +38,7 @@ void displayGanttChart(const vector<Process>& processes) {
     cout << sortedProcesses.back().completionTime << "\n";
 }
 
-// Gantt Chart for Round Robin and SRTF
+// Gantt Chart for Round Robin and preemptive algorithms
 void displayTimelineGanttChart(
     const vector<ExecutionSegment>& timeline
 ) {
@@ -76,19 +77,20 @@ int main() {
     cout << "1. First Come First Serve (FCFS)\n";
     cout << "2. Shortest Job First (SJF)\n";
     cout << "3. Round Robin (RR)\n";
-    cout << "4. Priority Scheduling\n";
+    cout << "4. Non-preemptive Priority Scheduling\n";
     cout << "5. Shortest Remaining Time First (SRTF)\n";
-    cout << "6. Exit\n";
+    cout << "6. Preemptive Priority Scheduling\n";
+    cout << "7. Exit\n";
 
     cout << "\nEnter your choice: ";
     cin >> choice;
 
-    if (choice == 6) {
+    if (choice == 7) {
         cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice < 1 || choice > 5) {
+    if (choice < 1 || choice > 6) {
         cout << "Invalid choice!\n";
         return 0;
     }
@@ -124,7 +126,7 @@ int main() {
             return 0;
         }
 
-        if (choice == 4) {
+        if (choice == 4 || choice == 6) {
 
             cout << "Priority (smaller number = higher priority): ";
             cin >> p.priority;
@@ -168,10 +170,14 @@ int main() {
         case 5:
             SRTFScheduling(processes, timeline);
             break;
+
+        case 6:
+            PreemptivePriorityScheduling(processes, timeline);
+            break;
     }
 
-    // Display appropriate Gantt Chart
-    if (choice == 3 || choice == 5) {
+    // Display the appropriate Gantt Chart
+    if (choice == 3 || choice == 5 || choice == 6) {
         displayTimelineGanttChart(timeline);
     }
     else {
@@ -181,7 +187,7 @@ int main() {
     // Display process details
     cout << "\nProcess Details:\n";
 
-    if (choice == 4) {
+    if (choice == 4 || choice == 6) {
         cout << "PID\tAT\tBT\tPriority\tCT\tTAT\tWT\n";
     }
     else {
@@ -193,7 +199,7 @@ int main() {
 
     for (const Process& p : processes) {
 
-        if (choice == 4) {
+        if (choice == 4 || choice == 6) {
 
             cout << "P" << p.processID << "\t"
                  << p.arrivalTime << "\t"
