@@ -6,13 +6,18 @@
 #include "Process.h"
 #include "FCFS.h"
 #include "SJF.h"
+#include "RR.h"
 
-void displayGanttChart(const std::vector<Process>& processes) {
+using namespace std;
 
-    std::vector<Process> executionOrder = processes;
 
-    // Sort according to execution start time
-    std::sort(
+// Display Gantt Chart for FCFS and SJF
+void displayGanttChart(const vector<Process>& processes) {
+
+    vector<Process> executionOrder = processes;
+
+    // Sort processes by execution start time
+    sort(
         executionOrder.begin(),
         executionOrder.end(),
         [](const Process& a, const Process& b) {
@@ -20,59 +25,95 @@ void displayGanttChart(const std::vector<Process>& processes) {
         }
     );
 
-    std::cout << "\n========== GANTT CHART ==========\n";
+    cout << "\n========== GANTT CHART ==========\n";
 
     for (const Process& p : executionOrder) {
-        std::cout << "|  P" << p.processID << "  ";
+        cout << "|  P" << p.processID << "  ";
     }
 
-    std::cout << "|\n";
+    cout << "|\n";
 
     for (const Process& p : executionOrder) {
-        std::cout << p.startTime << "\t";
+        cout << p.startTime << "\t";
     }
 
-    std::cout << executionOrder.back().completionTime << "\n";
+    cout << executionOrder.back().completionTime << "\n";
 }
+
+
+// Display Gantt Chart for Round Robin
+void displayRRGanttChart(const vector<ExecutionSegment>& timeline) {
+
+    cout << "\n========== ROUND ROBIN GANTT CHART ==========\n";
+
+    for (const ExecutionSegment& segment : timeline) {
+
+        if (segment.processID == 0) {
+            cout << "| IDLE ";
+        }
+        else {
+            cout << "| P" << segment.processID << " ";
+        }
+    }
+
+    cout << "|\n";
+
+    if (!timeline.empty()) {
+
+        cout << timeline.front().startTime;
+
+        for (const ExecutionSegment& segment : timeline) {
+            cout << "\t" << segment.endTime;
+        }
+
+        cout << "\n";
+    }
+}
+
 
 int main() {
 
     int choice;
     int n;
 
-    // Algorithm selection menu
-    std::cout << "\n====================================\n";
-    std::cout << "       CPU SCHEDULING SIMULATOR\n";
-    std::cout << "====================================\n";
+    // Main menu
+    cout << "\n====================================\n";
+    cout << "       CPU SCHEDULING SIMULATOR\n";
+    cout << "====================================\n";
 
-    std::cout << "\nSelect a Scheduling Algorithm:\n";
-    std::cout << "1. First Come First Served (FCFS)\n";
-    std::cout << "2. Shortest Job First (SJF)\n";
-    std::cout << "3. Exit\n";
+    cout << "\nSelect a Scheduling Algorithm:\n";
+    cout << "1. First Come First Served (FCFS)\n";
+    cout << "2. Shortest Job First (SJF)\n";
+    cout << "3. Round Robin (RR)\n";
+    cout << "4. Exit\n";
 
-    std::cout << "\nEnter your choice: ";
-    std::cin >> choice;
+    cout << "\nEnter your choice: ";
+    cin >> choice;
 
-    if (choice == 3) {
-        std::cout << "Exiting simulator...\n";
+    // Exit option
+    if (choice == 4) {
+        cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice != 1 && choice != 2) {
-        std::cout << "Invalid choice!\n";
+    // Validate algorithm selection
+    if (choice < 1 || choice > 3) {
+        cout << "Invalid choice!\n";
         return 1;
     }
+
 
     // Get number of processes
-    std::cout << "\nEnter number of processes: ";
-    std::cin >> n;
+    cout << "\nEnter number of processes: ";
+    cin >> n;
 
     if (n <= 0) {
-        std::cout << "Invalid number of processes.\n";
+        cout << "Invalid number of processes.\n";
         return 1;
     }
 
-    std::vector<Process> processes;
+
+    vector<Process> processes;
 
     // Collect process information
     for (int i = 0; i < n; i++) {
@@ -81,65 +122,102 @@ int main() {
 
         p.processID = i + 1;
 
-        std::cout << "\nEnter arrival time for P"
-                  << p.processID << ": ";
-        std::cin >> p.arrivalTime;
+        cout << "\nEnter arrival time for P"
+             << p.processID << ": ";
+        cin >> p.arrivalTime;
 
-        std::cout << "Enter burst time for P"
-                  << p.processID << ": ";
-        std::cin >> p.burstTime;
+        cout << "Enter burst time for P"
+             << p.processID << ": ";
+        cin >> p.burstTime;
 
         if (p.arrivalTime < 0 || p.burstTime <= 0) {
-            std::cout << "Invalid process information.\n";
+            cout << "Invalid process information.\n";
             return 1;
         }
 
         processes.push_back(p);
     }
 
-    // Execute selected algorithm
+
+    // Store Round Robin execution timeline
+    vector<ExecutionSegment> timeline;
+
+
+    // Execute selected scheduling algorithm
+
     if (choice == 1) {
 
         FCFS(processes);
 
-        std::cout << "\nSelected Algorithm: FCFS\n";
+        cout << "\nSelected Algorithm: FCFS\n";
     }
+
     else if (choice == 2) {
 
         SJF(processes);
 
-        std::cout << "\nSelected Algorithm: SJF\n";
+        cout << "\nSelected Algorithm: SJF\n";
     }
 
-    // Display Gantt chart
-    displayGanttChart(processes);
+    else if (choice == 3) {
+
+        int timeQuantum;
+
+        cout << "\nEnter Time Quantum: ";
+        cin >> timeQuantum;
+
+        if (timeQuantum <= 0) {
+            cout << "Invalid time quantum.\n";
+            return 1;
+        }
+
+        RoundRobin(processes, timeQuantum, timeline);
+
+        cout << "\nSelected Algorithm: Round Robin\n";
+    }
+
+
+    // Display appropriate Gantt Chart
+
+    if (choice == 3) {
+        displayRRGanttChart(timeline);
+    }
+    else {
+        displayGanttChart(processes);
+    }
+
 
     // Display scheduling results
-    std::cout << "\n========== SCHEDULING RESULTS ==========\n";
 
-    std::cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
+    cout << "\n========== SCHEDULING RESULTS ==========\n";
+
+    cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
 
     double totalWT = 0;
     double totalTAT = 0;
 
     for (const Process& p : processes) {
 
-        std::cout << "P" << p.processID << "\t"
-                  << p.arrivalTime << "\t"
-                  << p.burstTime << "\t"
-                  << p.completionTime << "\t"
-                  << p.turnaroundTime << "\t"
-                  << p.waitingTime << "\n";
+        cout << "P" << p.processID << "\t"
+             << p.arrivalTime << "\t"
+             << p.burstTime << "\t"
+             << p.completionTime << "\t"
+             << p.turnaroundTime << "\t"
+             << p.waitingTime << "\n";
 
         totalWT += p.waitingTime;
         totalTAT += p.turnaroundTime;
     }
 
-    std::cout << "\nAverage Waiting Time: "
-              << totalWT / n << "\n";
 
-    std::cout << "Average Turnaround Time: "
-              << totalTAT / n << "\n";
+    // Calculate average waiting and turnaround times
+
+    cout << "\nAverage Waiting Time: "
+         << totalWT / n << "\n";
+
+    cout << "Average Turnaround Time: "
+         << totalTAT / n << "\n";
+
 
     return 0;
 }
