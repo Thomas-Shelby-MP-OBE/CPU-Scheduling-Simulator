@@ -8,10 +8,11 @@
 #include "SJF.h"
 #include "RR.h"
 #include "Priority.h"
+#include "SRTF.h"
 
 using namespace std;
 
-// Display Gantt Chart for FCFS, SJF and Priority
+// Gantt Chart for FCFS, SJF and Priority
 void displayGanttChart(const vector<Process>& processes) {
 
     vector<Process> sortedProcesses = processes;
@@ -36,12 +37,15 @@ void displayGanttChart(const vector<Process>& processes) {
     cout << sortedProcesses.back().completionTime << "\n";
 }
 
-// Separate Gantt Chart for Round Robin
-void displayRRGanttChart(const vector<ExecutionSegment>& timeline) {
+// Gantt Chart for Round Robin and SRTF
+void displayTimelineGanttChart(
+    const vector<ExecutionSegment>& timeline
+) {
 
     cout << "\nGantt Chart:\n";
 
     for (const ExecutionSegment& segment : timeline) {
+
         if (segment.processID == -1) {
             cout << "| IDLE ";
         }
@@ -53,6 +57,7 @@ void displayRRGanttChart(const vector<ExecutionSegment>& timeline) {
     cout << "|\n";
 
     if (!timeline.empty()) {
+
         cout << timeline[0].startTime << "\t";
 
         for (const ExecutionSegment& segment : timeline) {
@@ -72,22 +77,24 @@ int main() {
     cout << "2. Shortest Job First (SJF)\n";
     cout << "3. Round Robin (RR)\n";
     cout << "4. Priority Scheduling\n";
-    cout << "5. Exit\n";
+    cout << "5. Shortest Remaining Time First (SRTF)\n";
+    cout << "6. Exit\n";
 
     cout << "\nEnter your choice: ";
     cin >> choice;
 
-    if (choice == 5) {
+    if (choice == 6) {
         cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice < 1 || choice > 4) {
+    if (choice < 1 || choice > 5) {
         cout << "Invalid choice!\n";
         return 0;
     }
 
     int n;
+
     cout << "\nEnter number of processes: ";
     cin >> n;
 
@@ -118,6 +125,7 @@ int main() {
         }
 
         if (choice == 4) {
+
             cout << "Priority (smaller number = higher priority): ";
             cin >> p.priority;
         }
@@ -138,6 +146,7 @@ int main() {
             break;
 
         case 3: {
+
             int timeQuantum;
 
             cout << "\nEnter Time Quantum: ";
@@ -155,17 +164,21 @@ int main() {
         case 4:
             PriorityScheduling(processes);
             break;
+
+        case 5:
+            SRTFScheduling(processes, timeline);
+            break;
     }
 
-    // Display Gantt Chart
-    if (choice == 3) {
-        displayRRGanttChart(timeline);
+    // Display appropriate Gantt Chart
+    if (choice == 3 || choice == 5) {
+        displayTimelineGanttChart(timeline);
     }
     else {
         displayGanttChart(processes);
     }
 
-    // Display process table
+    // Display process details
     cout << "\nProcess Details:\n";
 
     if (choice == 4) {
@@ -181,12 +194,14 @@ int main() {
     for (const Process& p : processes) {
 
         if (choice == 4) {
+
             cout << "P" << p.processID << "\t"
                  << p.arrivalTime << "\t"
                  << p.burstTime << "\t"
                  << p.priority << "\t\t";
         }
         else {
+
             cout << "P" << p.processID << "\t"
                  << p.arrivalTime << "\t"
                  << p.burstTime << "\t";
