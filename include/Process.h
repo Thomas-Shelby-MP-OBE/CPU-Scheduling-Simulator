@@ -4,11 +4,13 @@ struct Process {
     int processID;
     int arrivalTime;
     int burstTime;
+    int priority;
 
     int startTime;
     int completionTime;
     int turnaroundTime;
     int waitingTime;
+ 
 };
 
 struct ExecutionSegment {
