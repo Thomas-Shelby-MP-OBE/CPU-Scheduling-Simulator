@@ -5,6 +5,7 @@ struct Process {
     int arrivalTime;
     int burstTime;
     int priority;
+    int queueLevel;
 
     int startTime;
     int completionTime;

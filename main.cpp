@@ -10,10 +10,11 @@
 #include "Priority.h"
 #include "SRTF.h"
 #include "PreemptivePriority.h"
+#include "MLQ.h"
 
 using namespace std;
 
-// Gantt Chart for FCFS, SJF and Non-preemptive Priority
+// Gantt Chart for non-preemptive algorithms
 void displayGanttChart(const vector<Process>& processes) {
 
     vector<Process> sortedProcesses = processes;
@@ -38,7 +39,7 @@ void displayGanttChart(const vector<Process>& processes) {
     cout << sortedProcesses.back().completionTime << "\n";
 }
 
-// Gantt Chart for Round Robin and preemptive algorithms
+// Gantt Chart for preemptive algorithms and Round Robin
 void displayTimelineGanttChart(
     const vector<ExecutionSegment>& timeline
 ) {
@@ -80,17 +81,18 @@ int main() {
     cout << "4. Non-preemptive Priority Scheduling\n";
     cout << "5. Shortest Remaining Time First (SRTF)\n";
     cout << "6. Preemptive Priority Scheduling\n";
-    cout << "7. Exit\n";
+    cout << "7. Multilevel Queue Scheduling (MLQ)\n";
+    cout << "8. Exit\n";
 
     cout << "\nEnter your choice: ";
     cin >> choice;
 
-    if (choice == 7) {
+    if (choice == 8) {
         cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice < 1 || choice > 6) {
+    if (choice < 1 || choice > 7) {
         cout << "Invalid choice!\n";
         return 0;
     }
@@ -130,6 +132,17 @@ int main() {
 
             cout << "Priority (smaller number = higher priority): ";
             cin >> p.priority;
+        }
+
+        if (choice == 7) {
+
+            cout << "Queue Level (1=System, 2=Interactive, 3=Batch): ";
+            cin >> p.queueLevel;
+
+            if (p.queueLevel < 1 || p.queueLevel > 3) {
+                cout << "Invalid queue level! Choose 1, 2, or 3.\n";
+                return 0;
+            }
         }
 
         processes.push_back(p);
@@ -174,10 +187,16 @@ int main() {
         case 6:
             PreemptivePriorityScheduling(processes, timeline);
             break;
+
+        case 7:
+            MultilevelQueueScheduling(processes, timeline);
+            break;
     }
 
-    // Display the appropriate Gantt Chart
-    if (choice == 3 || choice == 5 || choice == 6) {
+    // Display appropriate Gantt Chart
+    if (choice == 3 || choice == 5 ||
+        choice == 6 || choice == 7) {
+
         displayTimelineGanttChart(timeline);
     }
     else {
@@ -190,6 +209,9 @@ int main() {
     if (choice == 4 || choice == 6) {
         cout << "PID\tAT\tBT\tPriority\tCT\tTAT\tWT\n";
     }
+    else if (choice == 7) {
+        cout << "PID\tAT\tBT\tQueue\tCT\tTAT\tWT\n";
+    }
     else {
         cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
     }
@@ -199,18 +221,15 @@ int main() {
 
     for (const Process& p : processes) {
 
+        cout << "P" << p.processID << "\t"
+             << p.arrivalTime << "\t"
+             << p.burstTime << "\t";
+
         if (choice == 4 || choice == 6) {
-
-            cout << "P" << p.processID << "\t"
-                 << p.arrivalTime << "\t"
-                 << p.burstTime << "\t"
-                 << p.priority << "\t\t";
+            cout << p.priority << "\t\t";
         }
-        else {
-
-            cout << "P" << p.processID << "\t"
-                 << p.arrivalTime << "\t"
-                 << p.burstTime << "\t";
+        else if (choice == 7) {
+            cout << p.queueLevel << "\t";
         }
 
         cout << p.completionTime << "\t"
