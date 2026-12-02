@@ -1,0 +1,22 @@
+
+# CMake build directory
+build/
+
+# Compiled executables
+simulator
+simulator.exe
+simulator_check.exe
+test_scheduler
+test_scheduler.exe
+
+# Object files
+*.o
+*.obj
+
+# Debug symbols
+*.pdb
+*.ilk
+
+# IDE/editor files
+.vscode/
+.idea/
