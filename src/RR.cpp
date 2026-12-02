@@ -54,7 +54,7 @@ void RoundRobin(
             int nextArrival = processes[nextProcess].arrivalTime;
 
             timeline.push_back({
-                0,
+                -1,
                 currentTime,
                 nextArrival
             });
@@ -72,6 +72,7 @@ void RoundRobin(
         // Record the first execution time
         if (!started[index]) {
             p.startTime = currentTime;
+            p.responseTime = p.startTime - p.arrivalTime;
             started[index] = true;
         }
 

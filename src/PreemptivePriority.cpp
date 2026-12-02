@@ -63,6 +63,7 @@ void PreemptivePriorityScheduling(
         // Record the first execution time
         if (remainingTime[selectedIndex] == p.burstTime) {
             p.startTime = currentTime;
+            p.responseTime = p.startTime - p.arrivalTime;
         }
 
         // Add or extend the execution segment

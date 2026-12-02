@@ -1,7 +1,10 @@
 #include "FCFS.h"
 #include <algorithm>
 
-void FCFS(std::vector<Process>& processes) {
+void FCFS(
+    std::vector<Process>& processes,
+    std::vector<ExecutionSegment>& timeline
+) {
 
     std::stable_sort(
         processes.begin(),
@@ -16,8 +19,23 @@ void FCFS(std::vector<Process>& processes) {
     for (Process& p : processes) {
 
         p.startTime = std::max(currentTime, p.arrivalTime);
+        p.responseTime = p.startTime - p.arrivalTime;
+
+        if (p.startTime > currentTime) {
+            timeline.push_back({
+                -1,
+                currentTime,
+                p.startTime
+            });
+        }
 
         p.completionTime = p.startTime + p.burstTime;
+
+        timeline.push_back({
+            p.processID,
+            p.startTime,
+            p.completionTime
+        });
 
         p.turnaroundTime = p.completionTime - p.arrivalTime;
 

@@ -3,7 +3,10 @@
 
 #include <climits>
 
-void PriorityScheduling(std::vector<Process>& processes) {
+void PriorityScheduling(
+    std::vector<Process>& processes,
+    std::vector<ExecutionSegment>& timeline
+) {
 
     int n = processes.size();
 
@@ -52,6 +55,12 @@ void PriorityScheduling(std::vector<Process>& processes) {
                 }
             }
 
+            timeline.push_back({
+                -1,
+                currentTime,
+                nextArrival
+            });
+
             currentTime = nextArrival;
             continue;
         }
@@ -60,8 +69,15 @@ void PriorityScheduling(std::vector<Process>& processes) {
         Process& p = processes[selectedIndex];
 
         p.startTime = currentTime;
+        p.responseTime = p.startTime - p.arrivalTime;
 
         p.completionTime = currentTime + p.burstTime;
+
+        timeline.push_back({
+            p.processID,
+            p.startTime,
+            p.completionTime
+        });
 
         p.turnaroundTime =
             p.completionTime - p.arrivalTime;

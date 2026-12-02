@@ -99,6 +99,7 @@ void MultilevelQueueScheduling(
         // Record the first execution time
         if (remainingTime[index] == p.burstTime) {
             p.startTime = currentTime;
+            p.responseTime = p.startTime - p.arrivalTime;
         }
 
         // Update Gantt chart timeline

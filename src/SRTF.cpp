@@ -59,6 +59,7 @@ void SRTFScheduling(
         // Record the first time this process gets the CPU
         if (remainingTime[selectedIndex] == p.burstTime) {
             p.startTime = currentTime;
+            p.responseTime = p.startTime - p.arrivalTime;
         }
 
         // Execute for one time unit

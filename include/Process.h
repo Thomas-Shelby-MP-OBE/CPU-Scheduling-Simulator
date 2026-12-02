@@ -11,11 +11,12 @@ struct Process {
     int completionTime;
     int turnaroundTime;
     int waitingTime;
+    int responseTime;
  
 };
 
 struct ExecutionSegment {
-    int processID;  // 0 represents CPU idle
+    int processID;  // -1 represents CPU idle
     int startTime;
     int endTime;
 };

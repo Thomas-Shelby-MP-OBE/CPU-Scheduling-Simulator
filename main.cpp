@@ -1,7 +1,6 @@
 
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
 #include "Process.h"
 #include "FCFS.h"
@@ -11,38 +10,11 @@
 #include "SRTF.h"
 #include "PreemptivePriority.h"
 #include "MLQ.h"
+#include "Comparison.h"
 
 using namespace std;
 
-// Gantt Chart for non-preemptive algorithms
-void displayGanttChart(const vector<Process>& processes) {
-
-    vector<Process> sortedProcesses = processes;
-
-    sort(sortedProcesses.begin(), sortedProcesses.end(),
-         [](const Process& a, const Process& b) {
-             return a.startTime < b.startTime;
-         });
-
-    cout << "\nGantt Chart:\n";
-
-    for (const Process& p : sortedProcesses) {
-        cout << "| P" << p.processID << " ";
-    }
-
-    cout << "|\n";
-
-    for (const Process& p : sortedProcesses) {
-        cout << p.startTime << "\t";
-    }
-
-    cout << sortedProcesses.back().completionTime << "\n";
-}
-
-// Gantt Chart for preemptive algorithms and Round Robin
-void displayTimelineGanttChart(
-    const vector<ExecutionSegment>& timeline
-) {
+void displayGanttChart(const vector<ExecutionSegment>& timeline) {
 
     cout << "\nGantt Chart:\n";
 
@@ -58,13 +30,14 @@ void displayTimelineGanttChart(
 
     cout << "|\n";
 
-    if (!timeline.empty()) {
+    if (timeline.empty()) {
+        return;
+    }
 
-        cout << timeline[0].startTime << "\t";
+    cout << timeline.front().startTime;
 
-        for (const ExecutionSegment& segment : timeline) {
-            cout << segment.endTime << "\t";
-        }
+    for (const ExecutionSegment& segment : timeline) {
+        cout << "\t" << segment.endTime;
     }
 
     cout << "\n";
@@ -82,20 +55,23 @@ int main() {
     cout << "5. Shortest Remaining Time First (SRTF)\n";
     cout << "6. Preemptive Priority Scheduling\n";
     cout << "7. Multilevel Queue Scheduling (MLQ)\n";
-    cout << "8. Exit\n";
+    cout << "8. Compare All Scheduling Algorithms\n";
+    cout << "9. Exit\n";
 
     cout << "\nEnter your choice: ";
     cin >> choice;
 
-    if (choice == 8) {
+    if (choice == 9) {
         cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice < 1 || choice > 7) {
+    if (choice < 1 || choice > 8) {
         cout << "Invalid choice!\n";
         return 0;
     }
+
+    bool comparisonMode = (choice == 8);
 
     int n;
 
@@ -128,13 +104,15 @@ int main() {
             return 0;
         }
 
-        if (choice == 4 || choice == 6) {
+        // Priority is required for Priority algorithms and comparison mode.
+        if (choice == 4 || choice == 6 || comparisonMode) {
 
             cout << "Priority (smaller number = higher priority): ";
             cin >> p.priority;
         }
 
-        if (choice == 7) {
+        // Queue level is required for MLQ and comparison mode.
+        if (choice == 7 || comparisonMode) {
 
             cout << "Queue Level (1=System, 2=Interactive, 3=Batch): ";
             cin >> p.queueLevel;
@@ -148,36 +126,47 @@ int main() {
         processes.push_back(p);
     }
 
+    int timeQuantum = 0;
+
+    // Round Robin quantum is required in both individual and comparison modes.
+    if (choice == 3 || comparisonMode) {
+
+        cout << "\nEnter Time Quantum: ";
+        cin >> timeQuantum;
+
+        if (timeQuantum <= 0) {
+            cout << "Time quantum must be positive!\n";
+            return 0;
+        }
+    }
+
+    // Comparison mode.
+    if (comparisonMode) {
+
+        compareAlgorithms(processes, timeQuantum);
+
+        return 0;
+    }
+
+    // Individual algorithm execution.
     vector<ExecutionSegment> timeline;
 
     switch (choice) {
 
         case 1:
-            FCFS(processes);
+            FCFS(processes, timeline);
             break;
 
         case 2:
-            SJF(processes);
+            SJF(processes, timeline);
             break;
 
-        case 3: {
-
-            int timeQuantum;
-
-            cout << "\nEnter Time Quantum: ";
-            cin >> timeQuantum;
-
-            if (timeQuantum <= 0) {
-                cout << "Time quantum must be positive!\n";
-                return 0;
-            }
-
+        case 3:
             RoundRobin(processes, timeQuantum, timeline);
             break;
-        }
 
         case 4:
-            PriorityScheduling(processes);
+            PriorityScheduling(processes, timeline);
             break;
 
         case 5:
@@ -193,31 +182,48 @@ int main() {
             break;
     }
 
-    // Display appropriate Gantt Chart
-    if (choice == 3 || choice == 5 ||
-        choice == 6 || choice == 7) {
+    displayGanttChart(timeline);
 
-        displayTimelineGanttChart(timeline);
-    }
-    else {
-        displayGanttChart(processes);
+    int totalBusyTime = 0;
+    int totalIdleTime = 0;
+
+    for (const ExecutionSegment& segment : timeline) {
+
+        int duration = segment.endTime - segment.startTime;
+
+        if (segment.processID == -1) {
+            totalIdleTime += duration;
+        }
+        else {
+            totalBusyTime += duration;
+        }
     }
 
-    // Display process details
+    int totalElapsedTime = totalBusyTime + totalIdleTime;
+
+    double cpuUtilisation = 0;
+
+    if (totalElapsedTime > 0) {
+        cpuUtilisation =
+            (static_cast<double>(totalBusyTime) / totalElapsedTime) * 100;
+    }
+
+    // Display process details.
     cout << "\nProcess Details:\n";
 
     if (choice == 4 || choice == 6) {
-        cout << "PID\tAT\tBT\tPriority\tCT\tTAT\tWT\n";
+        cout << "PID\tAT\tBT\tPriority\tCT\tTAT\tWT\tRT\n";
     }
     else if (choice == 7) {
-        cout << "PID\tAT\tBT\tQueue\tCT\tTAT\tWT\n";
+        cout << "PID\tAT\tBT\tQueue\tCT\tTAT\tWT\tRT\n";
     }
     else {
-        cout << "PID\tAT\tBT\tCT\tTAT\tWT\n";
+        cout << "PID\tAT\tBT\tCT\tTAT\tWT\tRT\n";
     }
 
     double totalWT = 0;
     double totalTAT = 0;
+    double totalRT = 0;
 
     for (const Process& p : processes) {
 
@@ -234,10 +240,12 @@ int main() {
 
         cout << p.completionTime << "\t"
              << p.turnaroundTime << "\t"
-             << p.waitingTime << "\n";
+             << p.waitingTime << "\t"
+             << p.responseTime << "\n";
 
         totalWT += p.waitingTime;
         totalTAT += p.turnaroundTime;
+        totalRT += p.responseTime;
     }
 
     cout << "\nAverage Waiting Time: "
@@ -245,6 +253,13 @@ int main() {
 
     cout << "Average Turnaround Time: "
          << totalTAT / n << "\n";
+
+    cout << "Average Response Time: "
+         << totalRT / n << "\n";
+
+    cout << "\nCPU Busy Time: " << totalBusyTime << "\n";
+    cout << "CPU Idle Time: " << totalIdleTime << "\n";
+    cout << "CPU Utilisation: " << cpuUtilisation << "%\n";
 
     return 0;
 }
