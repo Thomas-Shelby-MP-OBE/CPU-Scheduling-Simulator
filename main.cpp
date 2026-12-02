@@ -1,6 +1,10 @@
 
 #include <iostream>
 #include <vector>
+#include <string>
+#include <sstream>
+#include <limits>
+#include <cstdlib>
 
 #include "Process.h"
 #include "FCFS.h"
@@ -13,6 +17,45 @@
 #include "Comparison.h"
 
 using namespace std;
+
+// Practical input limits for this simulator.
+const int MAX_PROCESSES = 1000;
+const int MAX_TIME_VALUE = 1000000;
+
+// Reads and validates an integer.
+int readInt(const string& prompt, int minValue, int maxValue) {
+
+    string input;
+    long long value;
+    string extra;
+
+    while (true) {
+
+        cout << prompt;
+
+        if (!getline(cin, input)) {
+            cout << "\nInput ended. Exiting simulator.\n";
+            exit(0);
+        }
+
+        stringstream ss(input);
+
+        // Reject non-integer input and additional characters.
+        if (!(ss >> value) || (ss >> extra)) {
+            cout << "Invalid input! Please enter a valid integer.\n";
+            continue;
+        }
+
+        // Check the permitted range.
+        if (value < minValue || value > maxValue) {
+            cout << "Input must be between "
+                 << minValue << " and " << maxValue << ".\n";
+            continue;
+        }
+
+        return static_cast<int>(value);
+    }
+}
 
 void displayGanttChart(const vector<ExecutionSegment>& timeline) {
 
@@ -45,8 +88,6 @@ void displayGanttChart(const vector<ExecutionSegment>& timeline) {
 
 int main() {
 
-    int choice;
-
     cout << "===== CPU Scheduling Simulator =====\n";
     cout << "1. First Come First Serve (FCFS)\n";
     cout << "2. Shortest Job First (SJF)\n";
@@ -58,30 +99,20 @@ int main() {
     cout << "8. Compare All Scheduling Algorithms\n";
     cout << "9. Exit\n";
 
-    cout << "\nEnter your choice: ";
-    cin >> choice;
+    int choice = readInt("\nEnter your choice: ", 1, 9);
 
     if (choice == 9) {
         cout << "Exiting simulator...\n";
         return 0;
     }
 
-    if (choice < 1 || choice > 8) {
-        cout << "Invalid choice!\n";
-        return 0;
-    }
-
     bool comparisonMode = (choice == 8);
 
-    int n;
-
-    cout << "\nEnter number of processes: ";
-    cin >> n;
-
-    if (n <= 0) {
-        cout << "Number of processes must be positive!\n";
-        return 0;
-    }
+    int n = readInt(
+        "\nEnter number of processes: ",
+        1,
+        MAX_PROCESSES
+    );
 
     vector<Process> processes;
 
@@ -93,34 +124,36 @@ int main() {
 
         cout << "\nProcess P" << p.processID << "\n";
 
-        cout << "Arrival Time: ";
-        cin >> p.arrivalTime;
+        p.arrivalTime = readInt(
+            "Arrival Time: ",
+            0,
+            MAX_TIME_VALUE
+        );
 
-        cout << "Burst Time: ";
-        cin >> p.burstTime;
-
-        if (p.arrivalTime < 0 || p.burstTime <= 0) {
-            cout << "Invalid arrival or burst time!\n";
-            return 0;
-        }
+        p.burstTime = readInt(
+            "Burst Time: ",
+            1,
+            MAX_TIME_VALUE
+        );
 
         // Priority is required for Priority algorithms and comparison mode.
         if (choice == 4 || choice == 6 || comparisonMode) {
 
-            cout << "Priority (smaller number = higher priority): ";
-            cin >> p.priority;
+            p.priority = readInt(
+                "Priority (smaller number = higher priority): ",
+                numeric_limits<int>::min(),
+                numeric_limits<int>::max()
+            );
         }
 
         // Queue level is required for MLQ and comparison mode.
         if (choice == 7 || comparisonMode) {
 
-            cout << "Queue Level (1=System, 2=Interactive, 3=Batch): ";
-            cin >> p.queueLevel;
-
-            if (p.queueLevel < 1 || p.queueLevel > 3) {
-                cout << "Invalid queue level! Choose 1, 2, or 3.\n";
-                return 0;
-            }
+            p.queueLevel = readInt(
+                "Queue Level (1=System, 2=Interactive, 3=Batch): ",
+                1,
+                3
+            );
         }
 
         processes.push_back(p);
@@ -128,16 +161,14 @@ int main() {
 
     int timeQuantum = 0;
 
-    // Round Robin quantum is required in both individual and comparison modes.
+    // Round Robin quantum is required in individual and comparison modes.
     if (choice == 3 || comparisonMode) {
 
-        cout << "\nEnter Time Quantum: ";
-        cin >> timeQuantum;
-
-        if (timeQuantum <= 0) {
-            cout << "Time quantum must be positive!\n";
-            return 0;
-        }
+        timeQuantum = readInt(
+            "\nEnter Time Quantum: ",
+            1,
+            MAX_TIME_VALUE
+        );
     }
 
     // Comparison mode.
